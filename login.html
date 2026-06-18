@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>تسجيل الدخول - صهيب نت</title>
+    <script src="html5-qrcode.min.js"></script>
+    
+            <style>
+                body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f8fafc;margin:0;padding:20px;direction:rtl;text-align:center;color:#334155;}
+                .box{max-width:400px;background:#fff;margin:20px auto;padding:30px;border-radius:16px;box-shadow:0 10px 25px rgba(0,0,0,0.05);border-top:5px solid #2563eb;}
+                h2{color:#1e293b;margin-top:0;font-size:24px;}
+                p.subtitle{color:#64748b;margin-bottom:20px;font-size:14px;}
+                .btn{display:block;width:100%;padding:14px;margin:10px 0;border:none;border-radius:8px;font-size:16px;cursor:pointer;color:#fff;text-decoration:none;box-sizing:border-box;font-weight:bold;transition:0.2s;}
+                .btn:hover{opacity:0.9;transform:translateY(-1px);}
+                .btn-p{background:#2563eb;box-shadow:0 4px 6px rgba(37,99,235,0.2);} 
+                .btn-s{background:#475569;} 
+                .btn-d{background:#ef4444;} 
+                .btn-g{background:#10b981;}
+                .row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px dashed #e2e8f0;font-size:14px;}
+                .row:last-child{border-bottom:none;}
+                .val{font-weight:bold;color:#0f172a;text-align:left;direction:ltr;}
+                input{width:100%;padding:14px;margin:8px 0 15px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;font-size:16px;}
+                input:focus{border-color:#2563eb;outline:none;}
+                .alert{background:#fee2e2;color:#b91c1c;padding:10px;border-radius:8px;font-size:14px;margin-bottom:15px;border:1px solid #f87171;}
+                .success-box{background:#dcfce7;color:#166534;padding:15px;border-radius:8px;margin-bottom:20px;border:1px solid #86efac;}
+            </style>
+</head>
+<body>
+<div class="box">
+    <h2>صهيب نت</h2>
+    <p class="subtitle">الرجاء تسجيل الدخول للوصول للإنترنت</p>
+    
+    $(if error)
+        <div class="alert">$(error)</div>
+    $(endif)
+
+    <div id="reader" style="width:100%;display:none;margin-bottom:15px;border-radius:8px;overflow:hidden;"></div>
+    <button type="button" class="btn btn-s" onclick="toggleQR()" style="background:#0f172a;">📷 مسح الباركود باستخدام الكاميرا</button>
+
+    <form name="login" action="$(link-login-only)" method="post" onsubmit="document.getElementById('p').value=document.getElementById('u').value; return saveCard()">
+        <input type="hidden" name="dst" value="$(link-orig)">
+        <input type="hidden" name="popup" value="true">
+        <input type="text" id="u" name="username" placeholder="📷 أدخل رقم الكرت هنا" required><input type="hidden" id="p" name="password">
+        
+        <div id="savedArea" style="display:none;text-align:right;margin-bottom:15px;background:#f1f5f9;padding:10px;border-radius:8px;">
+            <small style="color:#475569;font-weight:bold;display:block;margin-bottom:5px;">كروت تم استخدامها سابقاً:</small>
+            <select id="savedSelect" onchange="if(this.value)document.getElementsByName('username')[0].value=this.value" style="width:100%;padding:10px;border-radius:5px;border:1px solid #cbd5e1;"></select>
+        </div>
+        
+        <button type="submit" class="btn btn-p">دخول للإنترنت 🚀</button>
+    </form>
+    
+    $(if trial == 'yes')
+        <div style="margin-top:15px;text-align:center;">
+            <a href="$(link-login-only)?dst=$(link-orig-esc)&amp;username=T-$(mac-esc)" style="color:#2563eb;text-decoration:none;font-weight:bold;">✨ تجربة الإنترنت مجاناً</a>
+        </div>
+    $(endif)
+
+    
+            <div style="margin-top:20px;display:grid;gap:10px;">
+                
+                
+                <a href="https://wa.me/970599038268" class="btn btn-g">💬 تواصل مع الدعم الفني</a>
+            </div>
+        
+</div>
+<script>
+function saveCard(){
+    var u = document.getElementsByName('username')[0].value;
+    if(u){
+        var c = JSON.parse(localStorage.getItem('cards')||'[]');
+        if(c.indexOf(u)===-1){ c.unshift(u); if(c.length>3)c.pop(); localStorage.setItem('cards',JSON.stringify(c)); }
+    }
+    return true;
+}
+window.onload = function(){
+    var c = JSON.parse(localStorage.getItem('cards')||'[]');
+    if(c.length){
+        document.getElementById('savedArea').style.display='block';
+        var s = document.getElementById('savedSelect');
+        s.innerHTML = '<option value="">اختر للتعئبة التلقائية...</option>';
+        c.forEach(function(x){ s.innerHTML += '<option value="'+x+'">'+x+'</option>'; });
+    }
+};
+var scanner; var isScanning=false;
+function toggleQR(){
+    if(isScanning){ scanner.stop(); document.getElementById('reader').style.display='none'; isScanning=false; return; }
+    document.getElementById('reader').style.display='block';
+    scanner = new Html5Qrcode("reader");
+    scanner.start({facingMode:"environment"},{fps:10,qrbox:250}, function(t){
+        document.getElementsByName('username')[0].value=t; scanner.stop(); document.getElementById('reader').style.display='none'; isScanning=false;
+    }).catch(function(err){
+        alert("يرجى السماح باستخدام الكاميرا أو استخدام متصفح يدعم هذه الميزة.");
+        document.getElementById('reader').style.display='none';
+    });
+    isScanning=true;
+}
+</script>
+</body></html>

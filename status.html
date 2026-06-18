@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="refresh" content="$(refresh-timeout-secs)">
+    <title>حالة الاتصال - صهيب نت</title>
+    
+            <style>
+                body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f8fafc;margin:0;padding:20px;direction:rtl;text-align:center;color:#334155;}
+                .box{max-width:400px;background:#fff;margin:20px auto;padding:30px;border-radius:16px;box-shadow:0 10px 25px rgba(0,0,0,0.05);border-top:5px solid #2563eb;}
+                h2{color:#1e293b;margin-top:0;font-size:24px;}
+                p.subtitle{color:#64748b;margin-bottom:20px;font-size:14px;}
+                .btn{display:block;width:100%;padding:14px;margin:10px 0;border:none;border-radius:8px;font-size:16px;cursor:pointer;color:#fff;text-decoration:none;box-sizing:border-box;font-weight:bold;transition:0.2s;}
+                .btn:hover{opacity:0.9;transform:translateY(-1px);}
+                .btn-p{background:#2563eb;box-shadow:0 4px 6px rgba(37,99,235,0.2);} 
+                .btn-s{background:#475569;} 
+                .btn-d{background:#ef4444;} 
+                .btn-g{background:#10b981;}
+                .row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px dashed #e2e8f0;font-size:14px;}
+                .row:last-child{border-bottom:none;}
+                .val{font-weight:bold;color:#0f172a;text-align:left;direction:ltr;}
+                input{width:100%;padding:14px;margin:8px 0 15px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;font-size:16px;}
+                input:focus{border-color:#2563eb;outline:none;}
+                .alert{background:#fee2e2;color:#b91c1c;padding:10px;border-radius:8px;font-size:14px;margin-bottom:15px;border:1px solid #f87171;}
+                .success-box{background:#dcfce7;color:#166534;padding:15px;border-radius:8px;margin-bottom:20px;border:1px solid #86efac;}
+            </style>
+</head>
+<body>
+<div class="box">
+    <h2>مرحباً، $(username)</h2>
+    <div class="success-box">✅ جهازك متصل بالإنترنت بنجاح</div>
+
+    <div style="background:#f1f5f9;border-radius:8px;padding:5px 15px;margin-bottom:20px;">
+        <div class="row"><span>عنوان IP:</span><span class="val">$(ip)</span></div>
+        <div class="row"><span>الماك أدرس:</span><span class="val">$(mac)</span></div>
+        <div class="row"><span>البيانات المحملة:</span><span class="val">$(bytes-out-nice)</span></div>
+        <div class="row"><span>البيانات المرفوعة:</span><span class="val">$(bytes-in-nice)</span></div>
+        <div class="row"><span>مدة الاستخدام:</span><span class="val">$(uptime)</span></div>
+        
+        $(if session-time-left)
+        <div class="row"><span style="color:#dc2626;font-weight:bold;">الوقت المتبقي:</span><span class="val" style="color:#dc2626;">$(session-time-left)</span></div>
+        $(endif)
+        
+        $(if limit-bytes-total)
+        <div class="row"><span style="color:#dc2626;font-weight:bold;">إجمالي سعة الباقة:</span><span class="val" style="color:#dc2626;">$(limit-bytes-total)</span></div>
+        $(endif)
+        
+        $(if limit-uptime)
+        <div class="row"><span style="color:#dc2626;font-weight:bold;">إجمالي وقت الباقة:</span><span class="val" style="color:#dc2626;">$(limit-uptime)</span></div>
+        $(endif)
+        
+        <div class="row" id="remainRow" style="display:none;"><span style="color:#2563eb;font-weight:bold;">المتبقي من الباقة:</span><span class="val" id="remainBytes" style="color:#2563eb;direction:ltr;"></span></div>
+        <div class="row" id="expireRow" style="display:none;"><span style="color:#059669;font-weight:bold;">تاريخ الانتهاء المتوقع:</span><span class="val" id="expireDate" style="color:#059669;direction:ltr;"></span></div>
+    </div>
+
+    <form action="$(link-logout)" name="logout" onSubmit="return confirm('هل أنت متأكد من رغبتك في تسجيل الخروج وقطع الإنترنت؟')">
+        <button type="submit" class="btn btn-d">🔴 تسجيل الخروج (قطع الاتصال)</button>
+    </form>
+
+    
+            <div style="margin-top:20px;display:grid;gap:10px;">
+                
+                
+                <a href="https://wa.me/970599038268" class="btn btn-g">💬 تواصل مع الدعم الفني</a>
+            </div>
+        
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // حساب الكوتة المتبقية برمجياً
+    var limitTotal = "$(limit-bytes-total)";
+    var bytesIn = "$(bytes-in)";
+    var bytesOut = "$(bytes-out)";
+    if (limitTotal && limitTotal !== "") {
+        var remain = parseInt(limitTotal) - (parseInt(bytesIn || "0") + parseInt(bytesOut || "0"));
+        if (remain < 0) remain = 0;
+        var mb = (remain / (1024 * 1024)).toFixed(2);
+        var gb = (remain / (1024 * 1024 * 1024)).toFixed(2);
+        document.getElementById("remainBytes").innerText = gb >= 1 ? gb + " GB" : mb + " MB";
+        document.getElementById("remainRow").style.display = "flex";
+    }
+
+    // حساب تاريخ ووقت الانتهاء برمجياً
+    var timeLeft = "$(session-time-left)";
+    if (timeLeft && timeLeft !== "") {
+        // فك تشفير صيغة وقت المايكروتك (أمثلة: 1w2d3h4m5s)
+        var match = timeLeft.match(/(?:(\d+)w)?(?:(\d+)d)?(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?/);
+        if (match) {
+            var w = parseInt(match[1]||0), d = parseInt(match[2]||0), h = parseInt(match[3]||0), m = parseInt(match[4]||0), s = parseInt(match[5]||0);
+            var totalSecs = (w*7*24*3600) + (d*24*3600) + (h*3600) + (m*60) + s;
+            if (totalSecs > 0) {
+                var expDate = new Date(new Date().getTime() + totalSecs * 1000);
+                document.getElementById("expireDate").innerText = expDate.toLocaleDateString('ar-EG') + " " + expDate.toLocaleTimeString('ar-EG');
+                document.getElementById("expireRow").style.display = "flex";
+            }
+        }
+    }
+});
+</script>
+</body></html>
